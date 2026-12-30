@@ -108,7 +108,8 @@ enum {
     HIT_MODE,
     HIT_PAGE_ALLDL,
     HIT_SET_PLAYBR,
-    HIT_SET_DLBR
+    HIT_SET_DLBR,
+    HIT_SET_REPO
 };
 static RECT g_rcProgress = {0, 0, 0, 0};
 static RECT g_rcVolume = {0, 0, 0, 0};
@@ -1531,6 +1532,18 @@ static void DrawSettingsPage(HDC dc, RECT b) {
     }
     y += 40;
 
+    // 开源地址（可点击打开）+ 版本号，放在说明文字之前确保默认窗口可见
+    {
+        RECT lr = {16, y, 436, y + 22};
+        DrawTxt(dc, L"开源地址：github.com/wilywx/beibeimusci-pc-lite", lr.left, lr.top,
+                lr.right - lr.left, lr.bottom - lr.top, C_ACCENT, g_fontSmall,
+                DT_LEFT | DT_VCENTER | DT_SINGLELINE);
+        g_hits.push_back({lr, HIT_SET_REPO, 0, 0});
+        DrawTxt(dc, L"贝贝音乐 · 轻量版 V5", W - 16 - 150, y, 150, 22, RGB(170, 175, 185),
+                g_fontSmall, DT_RIGHT | DT_VCENTER | DT_SINGLELINE);
+        y += 28;
+    }
+
     if (!g_setNotice.empty()) {
         DrawTxt(dc, g_setNotice, 16, y, W - 32, 18, C_SUB, g_fontSmall);
         y += 24;
@@ -1539,9 +1552,9 @@ static void DrawSettingsPage(HDC dc, RECT b) {
         L"默认下载目录：系统「我的音乐」；下载文件名「歌手 - 标题.ext」。",
         L"音质：播放 / 下载各可设「自动 / 320k / 128k / 无损 FLAC」，点按钮循环切换。",
         L"歌词：下载歌曲时默认同时保存 .lrc（与歌曲同名同目录），可在上方开关。",
-        L"列表滚动到底自动加载下一页；「全部下载(N)」把当前列表全部歌曲入队。",
-        L"已下载的歌显示绿色「已下载」；右键歌曲：本地播放 / 打开文件夹 / 重新下载 / 复制歌名。",
-        L"下载页：每行可暂停 / 继续 / 重试，顶部「全部暂停」，右键行可打开文件夹 / 删除 / 取消。",
+        L"列表滚动到底自动加载下一页；表头「全部下载」把当前列表全部歌曲入队。",
+        L"已下载的歌显示绿色「已下载」；右键歌曲：本地播放 / 打开文件夹 / 删除本地文件 / 重新下载 / 复制歌名。",
+        L"下载页：每行可暂停 / 继续 / 重试，顶部可全部暂停或继续、清空已完成、打开目录，右键行可打开文件夹 / 删除 / 取消。",
         L"快捷键：空格 播放/暂停，← → 快退/快进 5 秒，Alt+← → 切歌，↑ ↓ 音量，Ctrl+F 搜索，Ctrl+L 下载目录。",
         L"播放器栏滚轮调音量；点关闭最小化到托盘，左键恢复、右键退出；窗口位置自动记忆。",
         L"在线曲库：搜索 / 榜单 / 歌单 / 播放 / 歌词，无需登录；单 exe 无运行时。",
@@ -1550,7 +1563,6 @@ static void DrawSettingsPage(HDC dc, RECT b) {
         DrawTxt(dc, line, 16, y, W - 32, 20, C_SUB, g_fontSmall);
         y += 26;
     }
-    DrawTxt(dc, L"贝贝音乐 · 轻量版 1.1.0", 16, y + 10, W - 32, 20, RGB(170, 175, 185), g_fontSmall);
 }
 
 // ---------------- 顶栏 / 播放条 ----------------
@@ -2259,6 +2271,10 @@ void UiOnClick(int x, int y) {
         case HIT_SET_PLAYBR: CycleQuality(&g_playQuality, L"PlayQuality", L"播放"); break;
         case HIT_SET_DLBR: CycleQuality(&g_dlQuality, L"DlQuality", L"下载"); break;
         case HIT_SET_LYRICS: ToggleLyricsSetting(); break;
+        case HIT_SET_REPO:
+            ShellExecuteW(NULL, L"open", L"https://github.com/wilywx/beibeimusci-pc-lite",
+                          NULL, NULL, SW_SHOWNORMAL);
+            break;
         case HIT_PAGE_ALLDL: DownloadAll(h->arg); break;
     }
 }
