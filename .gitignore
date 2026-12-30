@@ -1,0 +1,9 @@
+/build/
+/backup/
+*.o
+*.exe
+*.exe~
+config.ini
+history.ini
+*.lnk
+Thumbs.db
